@@ -1,0 +1,5 @@
+<style>
+    ul { counter-reset: item }
+    li{ display: block }
+    li:before { content: counters(item, ".") " "; counter-increment: item }    
+</style>

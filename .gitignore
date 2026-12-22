@@ -1,0 +1,26 @@
+# Local environment
+application/config/database.php
+writable/installed.lock
+writable/cache/*
+!writable/cache/.gitkeep
+writable/logs/*
+!writable/logs/.gitkeep
+writable/updates/*
+!writable/updates/.gitkeep
+writable/backups/*
+!writable/backups/.gitkeep
+application/logs/*
+!application/logs/index.html
+application/cache/*
+!application/cache/index.html
+captcha/*.jpg
+captcha/*.png
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+
+# Dependencies are vendored in this project; keep vendor/ tracked.
+node_modules/

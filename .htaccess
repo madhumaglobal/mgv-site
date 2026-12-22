@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [L]
+
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(database\.php|qm_constants\.php)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>

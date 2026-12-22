@@ -1,0 +1,92 @@
+.bg-01-qm {
+	background-color: var(--background-color-01-qm);
+}
+
+.text-01-qm, .nav-link-01-qm {
+	color: var(--text-color-01-qm);
+}
+
+/*.nav-item-01-qm:hover, .nav-link-01-qm:hover {
+	background-color: var(--active-bg-color-01-qm);
+	color: var(--active-color-01-qm);
+}*/
+
+.bg-gradient-01-qm {
+	background-image: linear-gradient(var(--background-color-01-qm),  var(--background-gradient-color-01-qm));
+}
+
+.solid-btn-01-qm {
+	background-color: var(--solid-button-background-color-01-qm);
+    border-color: var(--solid-button-background-color-01-qm);
+    color: var(--solid-button-label-color-01-qm);
+}
+
+.solid-btn-01-qm:hover {
+	color: var(--solid-button-background-color-01-qm);
+    border-color: var(--solid-button-background-color-01-qm);
+    background-color: var(--solid-button-label-color-01-qm);
+}
+
+.outline-btn-01-qm {
+	color: var(--outline-button-color-01-qm);
+}
+
+.solid-btn-01-qm-2 {
+	background-color: var(--solid-button-background-color-01-qm-2);
+    border-color: var(--solid-button-background-color-01-qm-2);
+    color: var(--solid-button-label-color-01-qm-2);
+}
+
+.solid-btn-01-qm-2:hover {
+	color: var(--solid-button-background-color-01-qm-2);
+    border-color: var(--solid-button-background-color-01-qm-2);
+    background-color: var(--solid-button-label-color-01-qm-2);
+}
+
+.outline-btn-01-qm-2 {
+	color: var(--outline-button-color-01-qm-2);
+}
+
+.solid-btn-01-qm-3 {
+	background-color: var(--solid-button-background-color-01-qm-3);
+    border-color: var(--solid-button-background-color-01-qm-3);
+    color: var(--solid-button-label-color-01-qm-3);
+}
+
+.solid-btn-01-qm-3:hover {
+	color: var(--solid-button-background-color-01-qm-3);
+    border-color: var(--solid-button-background-color-01-qm-3);
+    background-color: var(--solid-button-label-color-01-qm-3);
+}
+
+.outline-btn-01-qm-3 {
+	color: var(--outline-button-color-01-qm-3);
+}
+
+.shadow-01-qm {
+	color: var(--shadow-color-01-qm);
+}
+
+.inner-section-01-qm {
+	background-color: var(--background-color-01-qm-2);
+	color: var(--text-color-01-qm-2);
+}
+
+.accordion-button-01-qm:not(.collapsed) {
+	color: var(--active-color-01-qm-2);
+    background-color: var(--active-bg-color-01-qm-2);
+}
+
+.accordion-button-01-qm {
+	color: var(--text-color-01-qm-3);
+    background-color: var(--background-color-01-qm-3);
+}
+
+.img-thumbnail-bg-border-01-qm {
+	padding: 0.25rem;
+    background-color: var(--background-color-01-qm-2);
+    border: 1px solid var(--text-color-01-qm-2);
+    border-radius: 0.25rem;
+    max-width: 100%;
+    height: auto;
+}
