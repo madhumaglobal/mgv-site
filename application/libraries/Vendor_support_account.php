@@ -52,7 +52,7 @@ class Vendor_support_account
 		$this->CI->session->unset_userdata(self::SESSION_STATE);
 		if ($expected === '' || ! hash_equals($expected, $state))
 		{
-			throw new Vendor_support_exception('This sign-in request expired. Please connect your Madhuma Global account again.');
+			throw new Vendor_support_exception('This sign-in request expired. Please connect your support account again.');
 		}
 
 		$session = $this->CI->vendor_support_client->exchange_connect_code($code);
@@ -123,7 +123,7 @@ class Vendor_support_account
 		$token = $this->token();
 		if ($token === '')
 		{
-			throw new Vendor_support_exception('Sign in with your Madhuma Global account to continue.', 401);
+			throw new Vendor_support_exception('Sign in with your support account to continue.', 401);
 		}
 
 		try

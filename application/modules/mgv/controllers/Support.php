@@ -46,7 +46,7 @@ class Support extends Mgv_admin
 			$load_error = $e->getMessage();
 		}
 
-		$data['account'] = $this->vendor_support_account->user() ?: array('name' => 'Madhuma Global account', 'email' => NULL);
+		$data['account'] = $this->vendor_support_account->user() ?: array('name' => 'Support account', 'email' => NULL);
 		$data['tickets'] = $tickets;
 		$data['load_error'] = $load_error;
 		$data['signed_in'] = TRUE;
@@ -60,7 +60,7 @@ class Support extends Mgv_admin
 		$password = (string) $this->input->post('password');
 		if ($email === '' || $password === '')
 		{
-			$this->flash('danger', 'Enter your Madhuma Global login email and password.');
+			$this->flash('danger', 'Enter your support account email and password.');
 			redirect(mgv_admin_path($m_subdomain, 'support'));
 		}
 
@@ -74,7 +74,7 @@ class Support extends Mgv_admin
 			redirect(mgv_admin_path($m_subdomain, 'support'));
 		}
 
-		$this->flash('success', 'You are signed in with your Madhuma Global account.');
+		$this->flash('success', 'You are signed in with your support account.');
 		redirect(mgv_admin_path($m_subdomain, 'support'));
 	}
 
@@ -90,7 +90,7 @@ class Support extends Mgv_admin
 		$state = trim((string) $this->input->get('state'));
 		if ($code === '' || $state === '')
 		{
-			$this->flash('danger', 'Madhuma Global did not return a sign-in code. Please try again.');
+			$this->flash('danger', 'The support service did not return a sign-in code. Please try again.');
 			redirect(mgv_admin_path($m_subdomain, 'support'));
 		}
 
@@ -104,7 +104,7 @@ class Support extends Mgv_admin
 			redirect(mgv_admin_path($m_subdomain, 'support'));
 		}
 
-		$this->flash('success', 'You are signed in with your Madhuma Global account.');
+		$this->flash('success', 'You are signed in with your support account.');
 		redirect(mgv_admin_path($m_subdomain, 'support'));
 	}
 
@@ -112,7 +112,7 @@ class Support extends Mgv_admin
 	{
 		$this->require_post();
 		$this->vendor_support_account->disconnect();
-		$this->flash('success', 'You are signed out of your Madhuma Global account.');
+		$this->flash('success', 'You are signed out of your support account.');
 		redirect(mgv_admin_path($m_subdomain, 'support'));
 	}
 
@@ -234,7 +234,7 @@ class Support extends Mgv_admin
 	{
 		if ( ! $this->vendor_support_client->portal_api_ready() || ! $this->vendor_support_account->is_connected())
 		{
-			$this->flash('danger', 'Sign in with your Madhuma Global account to create tickets and see their progress.');
+			$this->flash('danger', 'Sign in with your support account to create tickets and see their progress.');
 			redirect(mgv_admin_path($m_subdomain, 'support'));
 			return TRUE;
 		}

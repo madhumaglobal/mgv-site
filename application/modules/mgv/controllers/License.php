@@ -29,7 +29,7 @@ class License extends Mgv_admin
 		$key = trim((string) $this->input->post('license_key'));
 		if (strlen($key) < 8 || strlen($key) > 191)
 		{
-			$this->flash('danger', 'Enter the Pro license key from your Madhuma Global account.');
+			$this->flash('danger', 'Enter the Pro license key from your account.');
 			redirect(mgv_admin_path($m_subdomain, 'license'));
 		}
 

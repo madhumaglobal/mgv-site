@@ -14,12 +14,12 @@ class Product_pro_client
 		$base = rtrim(MGONE_API_URL, '/');
 		if ($base === '')
 		{
-			throw new Product_pro_exception('The Madhuma Global API URL is not configured.');
+			throw new Product_pro_exception('The license API URL is not configured.');
 		}
 
 		if ( ! function_exists('curl_init'))
 		{
-			throw new Product_pro_exception('Madhuma Global could not be reached. Please try again.');
+			throw new Product_pro_exception('The license service could not be reached. Please try again.');
 		}
 
 		$url = $base.'/products/mgv-site/pro/validate';
@@ -43,7 +43,7 @@ class Product_pro_client
 
 		if ($raw === FALSE)
 		{
-			throw new Product_pro_exception('Madhuma Global could not be reached. Please try again.');
+			throw new Product_pro_exception('The license service could not be reached. Please try again.');
 		}
 
 		$decoded = json_decode((string) $raw, TRUE);

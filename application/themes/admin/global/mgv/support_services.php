@@ -35,7 +35,7 @@ $request_href = function ($slug) use ($signed_in, $m_subdomain) {
 <div class="card">
 	<div class="card-header"><h4>Service requests</h4></div>
 	<div class="card-body">
-		<p class="text-muted">Choose a service to start a ticket. Madhuma Global will reply on that ticket.</p>
+		<p class="text-muted">Choose a service to start a ticket. Our team will reply on that ticket.</p>
 		<?php foreach ($services as $item): ?>
 			<?php if (in_array($item['slug'], array('managed-setup', 'custom-quote'), TRUE)) continue; ?>
 			<div class="mb-3">

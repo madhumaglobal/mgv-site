@@ -21,7 +21,12 @@ $messages = isset($ticket['messages']) && is_array($ticket['messages']) ? $ticke
 				<?php else: ?>
 					<?php foreach ($messages as $message): if ( ! is_array($message)) continue; ?>
 						<div class="mb-3">
-							<strong><?= htmlspecialchars((string) (isset($message['author_name']) ? $message['author_name'] : 'Madhuma Global'), ENT_QUOTES, 'UTF-8') ?></strong>
+							<?php $author = (string) (isset($message['author_name']) ? $message['author_name'] : ''); ?>
+							<?php if ($author === '' OR mgv_is_vendor_name($author)): ?>
+								<?= mgv_vendor_logo(24) ?>
+							<?php else: ?>
+								<strong><?= htmlspecialchars($author, ENT_QUOTES, 'UTF-8') ?></strong>
+							<?php endif; ?>
 							<div><?= nl2br(htmlspecialchars((string) (isset($message['body']) ? $message['body'] : ''), ENT_QUOTES, 'UTF-8')) ?></div>
 						</div>
 					<?php endforeach; ?>

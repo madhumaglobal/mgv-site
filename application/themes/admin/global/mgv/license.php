@@ -8,6 +8,7 @@
 		<?php include dirname(__FILE__).'/_flash.php'; ?>
 		<div class="card">
 			<div class="card-header">
+				<?= mgv_vendor_logo() ?>
 				<h4>Activate a Pro license for this site. Free MGV Site features stay available either way.</h4>
 			</div>
 			<div class="card-body">
@@ -20,7 +21,7 @@
 						<button type="submit" class="btn btn-outline-secondary">Remove license from this site</button>
 					</form>
 				<?php else: ?>
-					<p>Ask for Pro on <?= htmlspecialchars($vendor['name'], ENT_QUOTES, 'UTF-8') ?>, then paste the license key here.</p>
+					<p>Ask for Pro on the product page, then paste the license key here.</p>
 					<p><a href="<?= htmlspecialchars($vendor['pro_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Open the MGV Site product page</a></p>
 					<?php if ( ! $can_encrypt): ?>
 						<div class="alert alert-warning">Set an encryption key before storing a license key.</div>

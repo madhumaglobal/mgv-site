@@ -11,10 +11,13 @@
 		<?php include dirname(__FILE__).'/_flash.php'; ?>
 		<div class="card">
 			<div class="card-body d-flex justify-content-between align-items-center">
-				<div>
-					<div class="text-muted">Signed in as</div>
-					<strong><?= htmlspecialchars($account['name'], ENT_QUOTES, 'UTF-8') ?></strong>
-					<?php if ( ! empty($account['email'])): ?><div class="text-muted"><?= htmlspecialchars($account['email'], ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+				<div class="d-flex align-items-center">
+					<span class="mr-3 d-inline-flex"><?= mgv_vendor_logo() ?></span>
+					<div>
+						<div class="text-muted">Signed in as</div>
+						<strong><?= htmlspecialchars($account['name'], ENT_QUOTES, 'UTF-8') ?></strong>
+						<?php if ( ! empty($account['email'])): ?><div class="text-muted"><?= htmlspecialchars($account['email'], ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+					</div>
 				</div>
 				<form method="post" action="<?= mgv_admin_url($m_subdomain, 'support/logout') ?>">
 					<button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>

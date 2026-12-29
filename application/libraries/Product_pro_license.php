@@ -66,7 +66,7 @@ class Product_pro_license
 		$license_key = trim((string) $license_key);
 		if ($license_key === '')
 		{
-			throw new Product_pro_exception('Enter the Pro license key from your Madhuma Global account.');
+			throw new Product_pro_exception('Enter the Pro license key from your account.');
 		}
 
 		if ( ! $this->can_encrypt())
