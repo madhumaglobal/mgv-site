@@ -66,7 +66,7 @@
                 }else{
                     $default_site = $this->db->where('main_site',1)->get('sites')->row(); 
                   
-                    setcookie('set_site', $default_site->id, time() + (86400 * 30), "/");
+                    setcookie('set_site', $default_site->id, time() + (86400 * 30), "/", "", (bool) config_item('cookie_secure'));
                 }
                 $adminbar_site_name = !empty($site_details->title) ? $site_details->title : (!empty($default_site->title) ? $default_site->title : SYS_NAME);
                 $adminbar_dashboard = site_url('qm/site/'.(!empty($m_subdomain) ? $m_subdomain : get_m_subdomain()).'/dashboard');

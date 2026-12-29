@@ -85,7 +85,8 @@ class MgvCi3Database
 			$cfg['hostname'] !== '' ? $cfg['hostname'] : 'localhost',
 			$cfg['username'],
 			$cfg['password'],
-			$cfg['database']
+			$cfg['database'],
+			! empty($cfg['port']) ? (int) $cfg['port'] : NULL
 		);
 		if ($mysqli->connect_errno)
 		{

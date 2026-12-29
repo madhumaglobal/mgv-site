@@ -142,4 +142,35 @@ function checkLicenseLog()
 	}
 	
 }
+
+function mgv_hash_password($password)
+{
+	return password_hash((string) $password, PASSWORD_BCRYPT);
+}
+
+/**
+ * Checks a password against a bcrypt hash or the legacy salted MD5 format.
+ */
+function mgv_verify_password($password, $stored)
+{
+	$password = (string) $password;
+	$stored = (string) $stored;
+	if ($stored === '')
+	{
+		return FALSE;
+	}
+
+	if (mgv_password_needs_upgrade($stored))
+	{
+		$parts = explode(':', $stored, 2);
+		return hash_equals($stored, md5($parts[1].$password).':'.$parts[1]);
+	}
+
+	return password_verify($password, $stored);
+}
+
+function mgv_password_needs_upgrade($stored)
+{
+	return preg_match('/^[a-f0-9]{32}:.+$/', (string) $stored) === 1;
+}
 ?>

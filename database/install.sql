@@ -2254,7 +2254,6 @@ INSERT INTO `lang_translation` (`module_key`, `lang_key`, `user_updated`, `inter
 ('CMS','cms_content_component_search_empty',0,'No matching components','No matching components'),
 ('CMS','cms_content_manage_schemes',0,'Manage schemes','Manage schemes'),
 ('CMS','cms_content_scheme_components',0,'components','components'),
-('CMS','nav_site_media',0,'Media','Media'),
 ('CMS','cms_media_library_title',0,'Media Library','Media Library'),
 ('CMS','cms_media_add_new_title',0,'Add New Media File','Add New Media File'),
 ('CMS','cms_media_filter_all',0,'All media items','All media items'),
@@ -3267,7 +3266,7 @@ CREATE TABLE `qm_forms` (
 
 LOCK TABLES `qm_forms` WRITE;
 /*!40000 ALTER TABLE `qm_forms` DISABLE KEYS */;
-INSERT INTO `qm_forms` VALUES (1,NULL,'Contact Form','',NULL,'<div class=\"row g-3 mb-4 col-lg-8 mx-auto\">','</div>','Submit','btn solid-btn-06-qm px-4','<div class=\"col-lg-12 mx-auto\">','</div>','{$base_url}/{$lang}/thank-you','{$base_url}/{$lang}/technical-error','2026-12-21 16:40:46',NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,NULL),(2,NULL,'Contact Form','Test Contact Form',NULL,'<div class=\"row g-3 mb-4 col-lg-8 mx-auto\">','</div>','Submit','btn solid-btn-06-qm px-4','<div class=\"col-lg-12 mx-auto\">','</div>','{$base_url}/{$lang}/thank-you','{$base_url}/{$lang}/technical-error','2026-12-21 16:40:46',NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,NULL);
+INSERT INTO `qm_forms` (`id`, `form_code`, `title`, `description`, `form_class`, `form_html_before_elements`, `form_html_after_elements`, `submit_button_title`, `submit_button_class`, `submit_button_pre_html`, `submit_button_post_html`, `thankyou_page`, `error_page`, `created_at`, `updated_at`, `user_type_key`, `two_factor_auth_status`, `two_factor_auth_method`, `two_factor_auth_mobile_field_id`, `two_factor_auth_email_field_id`, `email_id`, `cc_email`, `bcc_email`, `email_subject`, `email_body`, `form_style_id`, `site_id`, `m_sub_domain`) VALUES (1,NULL,'Contact Form','',NULL,'<div class=\"row g-3 mb-4 col-lg-8 mx-auto\">','</div>','Submit','btn solid-btn-06-qm px-4','<div class=\"col-lg-12 mx-auto\">','</div>','{$base_url}/{$lang}/thank-you','{$base_url}/{$lang}/technical-error','2026-12-21 16:40:46',NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,NULL),(2,NULL,'Contact Form','Test Contact Form',NULL,'<div class=\"row g-3 mb-4 col-lg-8 mx-auto\">','</div>','Submit','btn solid-btn-06-qm px-4','<div class=\"col-lg-12 mx-auto\">','</div>','{$base_url}/{$lang}/thank-you','{$base_url}/{$lang}/technical-error','2026-12-21 16:40:46',NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,NULL);
 /*!40000 ALTER TABLE `qm_forms` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3644,7 +3643,7 @@ CREATE TABLE `sites` (
   `zip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `m_sub_domain` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `sub_domain` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `domain` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `domain` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status` int NOT NULL DEFAULT '0',
   `main_site` int NOT NULL DEFAULT '0',
   `site_suspended` int DEFAULT NULL,
@@ -3683,7 +3682,7 @@ CREATE TABLE `slug` (
   `site_id` int DEFAULT NULL,
   `m_sub_domain` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -4304,7 +4303,7 @@ UNLOCK TABLES;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 SQL SECURITY INVOKER */
 /*!50001 VIEW `qm_content_component_meta_v` AS select `content_component_meta`.`id` AS `id`,`content_component_meta`.`content_component_id` AS `content_component_id`,`content_component_meta`.`component_setup_key` AS `component_setup_key`,`content_component_meta`.`meta_options` AS `meta_options`,`content_component_meta`.`component_setup_title_key` AS `component_setup_title_key`,`content_component_meta`.`component_setup_type` AS `component_setup_type`,`content_component_meta`.`parent_key` AS `parent_key`,`content_component_meta`.`level` AS `level`,`content_component_meta`.`field_number` AS `field_number`,`content_component_meta`.`field_order` AS `field_order`,`content_component_meta`.`display_field` AS `display_field`,`content_component_meta`.`comp_meta_value_inter` AS `comp_meta_value_inter`,`content_component_meta`.`comp_meta_value_en-in` AS `comp_meta_value_en-in`,`content_component_meta`.`content_component_meta` AS `content_component_meta`,`content_component_meta`.`title_heading_type` AS `title_heading_type`,`content_component_meta`.`heading_field` AS `heading_field`,(case when ((`content_component_meta`.`comp_meta_value_hi-in` = '') or (`content_component_meta`.`comp_meta_value_hi-in` is null)) then `content_component_meta`.`comp_meta_value_en-in` else `content_component_meta`.`comp_meta_value_hi-in` end) AS `comp_meta_value_hi-in`,(case when ((`content_component_meta`.`comp_meta_value_en-us` = '') or (`content_component_meta`.`comp_meta_value_en-us` is null)) then `content_component_meta`.`comp_meta_value_en-in` else `content_component_meta`.`comp_meta_value_en-us` end) AS `comp_meta_value_en-us`,(case when ((`content_component_meta`.`comp_meta_value_en-gb` = '') or (`content_component_meta`.`comp_meta_value_en-gb` is null)) then `content_component_meta`.`comp_meta_value_en-in` else `content_component_meta`.`comp_meta_value_en-gb` end) AS `comp_meta_value_en-gb` from `content_component_meta` */;
@@ -4322,7 +4321,7 @@ UNLOCK TABLES;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 SQL SECURITY INVOKER */
 /*!50001 VIEW `qm_content_v` AS select `content`.`id` AS `id`,`content`.`site_id` AS `site_id`,`content`.`m_sub_domain` AS `m_sub_domain`,`content`.`title_inter` AS `title_inter`,`content`.`meta_title_inter` AS `meta_title_inter`,`content`.`meta_description_inter` AS `meta_description_inter`,`content`.`short_description_inter` AS `short_description_inter`,`content`.`description_inter` AS `description_inter`,`content`.`original_content` AS `original_content`,`content`.`status` AS `status`,`content`.`slug` AS `slug`,`content`.`featured_img` AS `featured_img`,`content`.`content_type_key` AS `content_type_key`,`content`.`homepage` AS `homepage`,`content`.`content_source` AS `content_source`,`content`.`header_id` AS `header_id`,`content`.`footer_id` AS `footer_id`,`content`.`columns_for_components` AS `columns_for_components`,`content`.`display_featured_img` AS `display_featured_img`,`content`.`display_featured_description` AS `display_featured_description`,`content`.`sale_price` AS `sale_price`,`content`.`compare_price` AS `compare_price`,`content`.`created_by` AS `created_by`,`content`.`updated_by` AS `updated_by`,`content`.`created_at` AS `created_at`,`content`.`updated_at` AS `updated_at`,`content`.`display_description_on_single_content` AS `display_description_on_single_content`,`content`.`left_sidebar_id` AS `left_sidebar_id`,`content`.`sitemap_index` AS `sitemap_index`,`content`.`right_sidebar_id` AS `right_sidebar_id`,`content`.`focus_keywords` AS `focus_keywords`,`content`.`default_content` AS `default_content`,`content`.`page_css` AS `page_css`,`content`.`content_order` AS `content_order`,`content`.`parent_id` AS `parent_id`,`content`.`cost_per_item` AS `cost_per_item`,`content`.`vendor_id` AS `vendor_id`,`content`.`tagged_lang` AS `tagged_lang`,`content`.`title_inter` AS `title`,`content`.`meta_title_inter` AS `meta_title`,`content`.`meta_description_inter` AS `meta_description`,`content`.`short_description_inter` AS `short_description`,`content`.`description_inter` AS `description` from `content` */;
@@ -4340,7 +4339,7 @@ UNLOCK TABLES;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 SQL SECURITY INVOKER */
 /*!50001 VIEW `qm_lang_translation_v` AS select `lang_translation`.`id` AS `id`,`lang_translation`.`module_key` AS `module_key`,`lang_translation`.`lang_key` AS `lang_key`,`lang_translation`.`updated_at` AS `updated_at`,`lang_translation`.`inter` AS `inter`,`lang_translation`.`en-in` AS `en-in`,(case when ((`lang_translation`.`hi-in` = '') or (`lang_translation`.`hi-in` is null)) then `lang_translation`.`en-in` else `lang_translation`.`hi-in` end) AS `hi-in`,(case when ((`lang_translation`.`en-us` = '') or (`lang_translation`.`en-us` is null)) then `lang_translation`.`en-in` else `lang_translation`.`en-us` end) AS `en-us`,(case when ((`lang_translation`.`en-gb` = '') or (`lang_translation`.`en-gb` is null)) then `lang_translation`.`en-in` else `lang_translation`.`en-gb` end) AS `en-gb` from `lang_translation` */;

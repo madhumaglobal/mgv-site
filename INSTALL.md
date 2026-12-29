@@ -33,14 +33,18 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    location ~* ^/(app|application|database|install|scripts|tests|translations|vendor|writable)(/|$) {
+        deny all;
+    }
+
+    location ~* ^/(\.env.*|\.gitignore|\.htaccess|composer\.(json|lock)|spark|router\.php|README\.md|INSTALL\.md|LICENSE)$ {
+        deny all;
+    }
+
     location ~ \.php$ {
         include fastcgi.conf;
         fastcgi_pass unix:/run/php/php8.2-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-    }
-
-    location ~* /(application|app|vendor|writable)/ {
-        deny all;
     }
 }
 ```
@@ -64,6 +68,7 @@ mysql -u DB_USER -p -e "CREATE DATABASE mgv_site CHARACTER SET utf8mb4 COLLATE u
 
 These paths must be writable by PHP:
 
+- The project folder itself, so setup can write `.env`
 - `application/config`
 - `application/cache`
 - `application/logs`
@@ -71,6 +76,7 @@ These paths must be writable by PHP:
 - `captcha`
 - `writable`
 - `writable/cache`
+- `writable/logs`
 - `writable/session`
 - `writable/updates`
 - `writable/backups`
@@ -86,9 +92,9 @@ Enter:
 - Database host, port, name, user, and password
 - Site name
 - Full site URL, including `https://`
-- Administrator username, email, and password
+- Administrator username, email, and password (at least 10 characters)
 
-Setup imports `database/install.sql`, writes `application/config/database.php`, sets the site domain, and creates `writable/installed.lock`.
+Setup imports `database/install.sql`, writes `.env` and `application/config/database.php`, sets the site domain, and creates `writable/installed.lock`. The `.env` file holds a unique encryption key and turns on secure cookies for HTTPS sites.
 
 When setup finishes, open `https://example.com/admin/login` and sign in with the administrator account you created.
 
@@ -110,6 +116,17 @@ UPDATE sites SET domain = 'example.com', title = 'My Website' WHERE id = 1;
 UPDATE settings SET setting_value = 'https://example.com' WHERE setting_key = 'SEO_BASE_URL' AND site_id = 1;
 ```
 
+Create a `.env` file in the project folder with a unique key from `php -r 'echo bin2hex(random_bytes(32));'`:
+
+```ini
+CI_ENVIRONMENT = production
+MGV_ENCRYPTION_KEY = <64 hex characters>
+encryption.key = hex2bin:<same 64 hex characters>
+cookie.secure = true
+```
+
+Set `cookie.secure = false` if the site does not use HTTPS.
+
 The first visit then writes `writable/installed.lock`. The default admin login from `database/install.sql` is username `admin` and password `admin123`. Change that password immediately.
 
 ## 6. After installation
@@ -119,12 +136,12 @@ The first visit then writes `writable/installed.lock`. The default admin login f
 3. Open **Pro license** to activate a Madhuma Global license key.
 4. Open **Support** to sign in with a Madhuma Global account and create a ticket.
 
-Keep `application/config/database.php` private. Do not replace it when you install an update.
+Keep `.env` and `application/config/database.php` private. Do not replace them when you install an update.
 
 ## 7. Production checklist
 
-- Set `CI_ENVIRONMENT = production` in `.env`
-- Replace `$config['encryption_key']` in `application/config/config.php` with a unique random string
+- Confirm `CI_ENVIRONMENT = production` in `.env`
+- Keep `MGV_ENCRYPTION_KEY` in `.env` unchanged after installation, or stored license keys can no longer be read
 - Change the administrator password
 - Point the domain DNS to the host
 - Enable HTTPS

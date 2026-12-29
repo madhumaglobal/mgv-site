@@ -119,13 +119,11 @@ class Login_model extends CI_Model
                     if (empty($result->status)) {
                         $user_password = $result->password;
 
-                        $password_hash_parts = explode(':', $user_password);
-                        $password_sha = $password_hash_parts[0];
-                        $password_salt = $password_hash_parts[1];
-                        $current_password_hash = md5($password_salt.$password).':'.$password_salt;
-            
-                        if($current_password_hash == $user_password) 
+                        if(mgv_verify_password($password, $user_password)) 
                         {
+                            if (mgv_password_needs_upgrade($user_password)) {
+                                $this->update_data('users', (int) $result->id, array('password' => mgv_hash_password($password)));
+                            }
                             
                             setUserTypeSession($result->user_type);
                             if (!empty($data['remember_me'])) {

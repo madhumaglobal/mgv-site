@@ -1,5 +1,34 @@
 <?php
 
+/**
+ * Host to redirect to when the request does not match the configured site.
+ * Returns NULL when the request already targets the stored domain.
+ */
+function mgv_site_redirect_host($request_host, $parsed_domain, $stored_domain)
+{
+	$stored = strtolower(trim((string) $stored_domain));
+	if ($stored === '')
+	{
+		return NULL;
+	}
+
+	$request = strtolower(trim((string) $request_host));
+	$port = '';
+	if (preg_match('/^(.+):(\d+)$/', $request, $match))
+	{
+		$request = $match[1];
+		$port = ':'.$match[2];
+	}
+
+	$parsed = strtolower(preg_replace('/:\d+$/', '', (string) $parsed_domain));
+	if ($stored === $request || $stored === $parsed)
+	{
+		return NULL;
+	}
+
+	return $stored.$port;
+}
+
  function check_site_id(){
     $CI =& get_instance(); 
     $subdomains = $domain = $_SERVER['HTTP_HOST'];
@@ -53,8 +82,10 @@
             // or a temporary domain before DNS is pointed at the server.
             $request_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
             $is_local_request = (bool) preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/i', $request_host);
-            if (!$is_local_request && !empty($domain_user_site_data->domain) && $domain_user_site_data->domain != $domain) {
-                redirect((isset($_SERVER["HTTPS"]) ? "https://" : "http://").$domain_user_site_data->domain);
+            $redirect_host = mgv_site_redirect_host($request_host, $domain, (string) $domain_user_site_data->domain);
+            if (!$is_local_request && $redirect_host !== NULL) {
+                $is_https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== 'off');
+                redirect(($is_https ? "https://" : "http://").$redirect_host);
             }
         }
         $CI->session->set_userdata('site_id',$domain_user_site_data->id);

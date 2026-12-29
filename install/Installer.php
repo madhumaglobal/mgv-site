@@ -121,6 +121,7 @@ final class MGVInstaller
 		self::applySiteSettings($mysqli, $input);
 		$mysqli->close();
 
+		self::writeEnv($root, $input);
 		self::writeDatabaseConfig($root, $input);
 		self::writeDomainConstant($root, $input);
 		self::ensureWritable($root);
@@ -161,7 +162,7 @@ final class MGVInstaller
 		}
 
 		$writable = array(
-			$root => 'Site folder (so setup can write database.php)',
+			$root => 'Site folder (so setup can write .env)',
 			$root.'/application/config' => 'application/config/',
 			$root.'/application/cache' => 'application/cache/',
 			$root.'/application/logs' => 'application/logs/',
@@ -169,6 +170,8 @@ final class MGVInstaller
 			$root.'/captcha' => 'captcha/',
 			$root.'/writable' => 'writable/',
 			$root.'/writable/cache' => 'writable/cache/',
+			$root.'/writable/logs' => 'writable/logs/',
+			$root.'/writable/session' => 'writable/session/',
 			$root.'/writable/updates' => 'writable/updates/',
 			$root.'/writable/backups' => 'writable/backups/',
 		);
@@ -186,6 +189,13 @@ final class MGVInstaller
 			'label' => 'Installer database file',
 			'ok' => is_file($root.'/database/install.sql'),
 			'detail' => is_file($root.'/database/install.sql') ? 'Ready' : 'database/install.sql is missing',
+		);
+
+		$example = $root.'/application/config/database.php.example';
+		$items[] = array(
+			'label' => 'Database settings template',
+			'ok' => is_file($example),
+			'detail' => is_file($example) ? 'Ready' : 'application/config/database.php.example is missing',
 		);
 
 		return $items;
@@ -222,12 +232,12 @@ final class MGVInstaller
 			$errors['db_pass'] = 'The database password cannot contain line breaks.';
 		}
 
-		if (strlen($input['site_name']) < 2 OR strlen($input['site_name']) > 150)
+		if (strlen($input['site_name']) < 2 OR mb_strlen($input['site_name']) > 150)
 		{
 			$errors['site_name'] = 'Enter a site name between 2 and 150 characters.';
 		}
 
-		if (filter_var($input['site_url'], FILTER_VALIDATE_URL) === FALSE OR ! preg_match('#\Ahttps?://#i', $input['site_url']))
+		if (filter_var($input['site_url'], FILTER_VALIDATE_URL) === FALSE OR ! preg_match('#\Ahttps?://#i', $input['site_url']) OR strlen($input['site_url']) > 255)
 		{
 			$errors['site_url'] = 'Enter the full site URL, including http:// or https://.';
 		}
@@ -237,14 +247,18 @@ final class MGVInstaller
 			$errors['admin_username'] = 'Use an administrator username with letters, numbers, dots, dashes, or underscores.';
 		}
 
-		if (filter_var($input['admin_email'], FILTER_VALIDATE_EMAIL) === FALSE)
+		if (filter_var($input['admin_email'], FILTER_VALIDATE_EMAIL) === FALSE OR strlen($input['admin_email']) > 100)
 		{
-			$errors['admin_email'] = 'Enter a valid administrator email.';
+			$errors['admin_email'] = 'Enter a valid administrator email of up to 100 characters.';
 		}
 
-		if (strlen($input['admin_password']) < 8)
+		if (strlen($input['admin_password']) < 10)
 		{
-			$errors['admin_password'] = 'Use an administrator password of at least 8 characters.';
+			$errors['admin_password'] = 'Use an administrator password of at least 10 characters.';
+		}
+		elseif (strlen($input['admin_password']) > 72)
+		{
+			$errors['admin_password'] = 'Use an administrator password of 72 characters or fewer.';
 		}
 
 		if ($input['admin_password'] !== $input['admin_password_confirm'])
@@ -255,12 +269,23 @@ final class MGVInstaller
 		return $errors;
 	}
 
+	public static function detectedSiteUrl()
+	{
+		$https = ( ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+			|| ((isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : '') === 'https');
+		$host = (string) (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost');
+		$dir = rtrim(str_replace('\\', '/', dirname((string) (isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/'))), '/');
+
+		if (substr($dir, -7) === '/public')
+		{
+			$dir = substr($dir, 0, -7);
+		}
+
+		return ($https ? 'https' : 'http').'://'.$host.($dir === '' ? '/' : $dir.'/');
+	}
+
 	private static function defaults()
 	{
-		$https = ( ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-		$host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
-		$scheme = $https ? 'https' : 'http';
-
 		return array(
 			'db_host' => 'localhost',
 			'db_port' => '3306',
@@ -268,7 +293,7 @@ final class MGVInstaller
 			'db_user' => '',
 			'db_pass' => '',
 			'site_name' => 'MGV Site',
-			'site_url' => $scheme.'://'.$host.'/',
+			'site_url' => self::detectedSiteUrl(),
 			'admin_username' => 'admin',
 			'admin_email' => '',
 			'admin_password' => '',
@@ -282,7 +307,8 @@ final class MGVInstaller
 		$input = array();
 		foreach ($fields as $field)
 		{
-			$input[$field] = isset($_POST[$field]) ? (string) $_POST[$field] : '';
+			$value = isset($_POST[$field]) ? $_POST[$field] : '';
+			$input[$field] = is_string($value) ? $value : '';
 		}
 
 		return self::normalize($input);
@@ -290,10 +316,17 @@ final class MGVInstaller
 
 	private static function normalize(array $input)
 	{
-		foreach ($input as $key => $value)
+		$fields = array('db_host', 'db_port', 'db_name', 'db_user', 'db_pass', 'site_name', 'site_url', 'admin_username', 'admin_email', 'admin_password', 'admin_password_confirm');
+		$secrets = array('db_pass', 'admin_password', 'admin_password_confirm');
+		$normalized = array();
+		foreach ($fields as $field)
 		{
-			$input[$key] = is_string($value) ? trim($value) : '';
+			$value = isset($input[$field]) && is_string($input[$field]) ? $input[$field] : '';
+			$normalized[$field] = in_array($field, $secrets, TRUE) ? $value : trim($value);
 		}
+		$input = $normalized;
+		$input['db_host'] = strtolower($input['db_host']);
+		$input['admin_email'] = strtolower($input['admin_email']);
 
 		if ($input['site_url'] !== '' && substr($input['site_url'], -1) !== '/')
 		{
@@ -344,6 +377,7 @@ final class MGVInstaller
 			$root.'/writable',
 			$root.'/writable/cache',
 			$root.'/writable/logs',
+			$root.'/writable/session',
 			$root.'/writable/updates',
 			$root.'/writable/backups',
 		);
@@ -360,13 +394,24 @@ final class MGVInstaller
 	private static function connect(array $input)
 	{
 		mysqli_report(MYSQLI_REPORT_OFF);
-		$mysqli = @new mysqli($input['db_host'], $input['db_user'], $input['db_pass'], $input['db_name'], (int) $input['db_port']);
-		if ($mysqli->connect_errno)
+		$mysqli = mysqli_init();
+		if ($mysqli === FALSE)
 		{
-			throw new RuntimeException('Could not connect to the database. Check the host, name, username, and password.');
+			throw new RuntimeException('PHP could not start a database connection.');
 		}
 
-		$mysqli->set_charset('utf8mb4');
+		$mysqli->options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+		$connected = @$mysqli->real_connect($input['db_host'], $input['db_user'], $input['db_pass'], $input['db_name'], (int) $input['db_port']);
+		if ($connected !== TRUE)
+		{
+			throw new RuntimeException('Could not connect to the database. Check the host, name, username, and password. Create the empty database before continuing.');
+		}
+
+		if ( ! $mysqli->set_charset('utf8mb4'))
+		{
+			$mysqli->close();
+			throw new RuntimeException('The database server does not accept the utf8mb4 character set.');
+		}
 		return $mysqli;
 	}
 
@@ -420,9 +465,8 @@ final class MGVInstaller
 	private static function applySiteSettings($mysqli, array $input)
 	{
 		$host = parse_url($input['site_url'], PHP_URL_HOST);
-		$domain = is_string($host) ? $host : 'localhost';
-		$salt = md5((string) mt_rand());
-		$hash = md5($salt.$input['admin_password']).':'.$salt;
+		$domain = is_string($host) ? strtolower($host) : 'localhost';
+		$hash = password_hash($input['admin_password'], PASSWORD_BCRYPT);
 
 		self::exec($mysqli, 'UPDATE sites SET title = ?, domain = ?, m_sub_domain = ? WHERE id = 1', 'sss', array($input['site_name'], $domain, ''));
 		self::exec($mysqli, "UPDATE settings SET setting_value = ? WHERE setting_key = 'SEO_BASE_URL' AND site_id = 1", 's', array(rtrim($input['site_url'], '/')));
@@ -430,7 +474,7 @@ final class MGVInstaller
 			$mysqli,
 			'UPDATE users SET username = ?, email_id = ?, password = ?, first_name = ?, last_name = ?, display_name = ?, company_name = ? WHERE id = 1',
 			'sssssss',
-			array($input['admin_username'], $input['admin_email'], $hash, $input['admin_username'], 'Admin', $input['admin_username'], $input['site_name'])
+			array($input['admin_username'], $input['admin_email'], $hash, $input['admin_username'], 'Admin', $input['admin_username'], mb_substr($input['site_name'], 0, 100))
 		);
 	}
 
@@ -486,6 +530,55 @@ final class MGVInstaller
 		{
 			throw new RuntimeException('application/config/database.php could not be written.');
 		}
+		@chmod($target, 0640);
+	}
+
+	/**
+	 * @param array<string, string> $input
+	 */
+	public static function renderEnv(array $input, $encryption_key, $existing = '')
+	{
+		$https = strpos(strtolower($input['site_url']), 'https://') === 0;
+		$settings = array(
+			'CI_ENVIRONMENT' => 'production',
+			'MGV_ENCRYPTION_KEY' => $encryption_key,
+			'encryption.key' => 'hex2bin:'.$encryption_key,
+			'cookie.secure' => $https ? 'true' : 'false',
+		);
+
+		$lines = array();
+		foreach ($settings as $name => $value)
+		{
+			$lines[] = $name.' = '.$value;
+		}
+
+		foreach (preg_split('/\r\n|\r|\n/', (string) $existing) as $line)
+		{
+			if (trim($line) === '')
+			{
+				continue;
+			}
+			if (preg_match('/^\s*([A-Za-z0-9_.]+)\s*=/', $line, $match) && isset($settings[$match[1]]))
+			{
+				continue;
+			}
+			$lines[] = $line;
+		}
+
+		return implode("\n", $lines)."\n";
+	}
+
+	private static function writeEnv($root, array $input)
+	{
+		$target = $root.DIRECTORY_SEPARATOR.'.env';
+		$existing = is_file($target) ? (string) file_get_contents($target) : '';
+		$env = self::renderEnv($input, bin2hex(random_bytes(32)), $existing);
+
+		if (@file_put_contents($target, $env, LOCK_EX) === FALSE)
+		{
+			throw new RuntimeException('The database was created, but .env could not be written. Make the site folder writable by PHP and run setup again with an empty database.');
+		}
+		@chmod($target, 0640);
 	}
 
 	private static function writeDomainConstant($root, array $input)
@@ -523,9 +616,15 @@ final class MGVInstaller
 
 	private static function render($requirements, $errors, $old, $done)
 	{
-		if (empty($_SESSION['install_token']))
+		$_SESSION['install_token'] = bin2hex(random_bytes(16));
+
+		if ( ! headers_sent())
 		{
-			$_SESSION['install_token'] = bin2hex(random_bytes(16));
+			header('Cache-Control: no-store, no-cache, must-revalidate');
+			header('X-Frame-Options: DENY');
+			header('X-Content-Type-Options: nosniff');
+			header('Referrer-Policy: same-origin');
+			header("Content-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");
 		}
 
 		$token = $_SESSION['install_token'];

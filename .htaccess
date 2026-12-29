@@ -1,10 +1,14 @@
 RewriteEngine On
+
+RewriteRule ^(?:app|application|database|install|scripts|tests|translations|vendor|writable)(?:/|$) - [F,L]
+RewriteRule ^(?:\.env(?:\..*)?|\.gitignore|composer\.(?:json|lock)|spark|router\.php|README\.md|INSTALL\.md|LICENSE)$ - [F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php/$1 [L]
 
 <IfModule mod_authz_core.c>
-  <FilesMatch "^(database\.php|qm_constants\.php)$">
+  <FilesMatch "^(database\.php|qm_constants\.php|\.env.*)$">
     Require all denied
   </FilesMatch>
 </IfModule>

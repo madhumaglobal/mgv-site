@@ -20,9 +20,9 @@ This release runs on CodeIgniter 4.7.7. The CMS modules, installer, and admin pa
 
 1. Upload the project files to your hosting account. Point the domain document root at this folder. If `vendor/` is missing, run `composer install --no-dev` in the project folder.
 2. Create an empty MySQL database and user.
-3. Make these folders writable: `application/config`, `application/cache`, `application/logs`, `uploads`, `captcha`, `writable`, and `writable/session`.
+3. Make these folders writable: the project folder, `application/config`, `application/cache`, `application/logs`, `uploads`, `captcha`, `writable`, and `writable/session`.
 4. Open the site in a browser. The setup screen appears on a new copy.
-5. Enter the database details, the site name, the public site URL, and the first administrator username, email, and password. The password needs at least 8 characters.
+5. Enter the database details, the site name, the public site URL, and the first administrator username, email, and password. The password needs at least 10 characters.
 6. Submit the form. Setup imports the starter website, writes the database settings, and signs the installation as complete.
 
 When setup finishes, open `/admin/login` and sign in with the administrator account you created.

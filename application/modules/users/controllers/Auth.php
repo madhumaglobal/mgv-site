@@ -96,8 +96,7 @@ class Auth extends MY_Controller {
 
 
                         if (!empty($is_register_company)) {
-                            $password_salt = md5(rand());
-                            $password_hash = md5($password_salt.$password).':'.$password_salt;
+                            $password_hash = mgv_hash_password($password);
                             $user_details['password'] = $password_hash;
                             $user_details['company_id'] = $is_register_company;
                             $user_details['username'] = $this->input->post('username');
@@ -221,7 +220,7 @@ class Auth extends MY_Controller {
                 else if($loginResult == 'wrongpassword')
                 {  
                     $url = site_url('auth');
-                    setcookie('wrong_password_attempt', ((!empty($_COOKIE['wrong_password_attempt']) ? $_COOKIE['wrong_password_attempt'] : 0 ) +1), time() + (86400 * 30), "/");
+                    setcookie('wrong_password_attempt', ((!empty($_COOKIE['wrong_password_attempt']) ? $_COOKIE['wrong_password_attempt'] : 0 ) +1), time() + (86400 * 30), "/", "", (bool) config_item('cookie_secure'));
                     echo json_encode(['status' => 401, 'msg' => lang('users_auth_msg_invalid_username_password'), 'msg_type'=>get_alert_message_type(), 'url'=>$url]); 
                     exit(); 
                 }

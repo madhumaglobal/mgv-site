@@ -326,7 +326,8 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/user_guide/libraries/encryption.html
 |
 */
-$config['encryption_key'] = 'QuickMAX.io.2023.Madhuma.Global.Ventures.Pvt.Ltd';
+$mgv_encryption_key = (string) (isset($_ENV['MGV_ENCRYPTION_KEY']) ? $_ENV['MGV_ENCRYPTION_KEY'] : (getenv('MGV_ENCRYPTION_KEY') ?: ''));
+$config['encryption_key'] = $mgv_encryption_key !== '' ? $mgv_encryption_key : 'QuickMAX.io.2023.Madhuma.Global.Ventures.Pvt.Ltd';
 
 /*
 |--------------------------------------------------------------------------
@@ -405,7 +406,7 @@ $config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
-$config['cookie_secure']	= FALSE;
+$config['cookie_secure']	= filter_var(isset($_ENV['cookie.secure']) ? $_ENV['cookie.secure'] : (getenv('cookie.secure') ?: 'false'), FILTER_VALIDATE_BOOLEAN);
 $config['cookie_httponly'] 	= FALSE;
 
 /*

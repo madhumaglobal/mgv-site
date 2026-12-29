@@ -135,7 +135,7 @@ $field = function ($name) use ($old) {
 				</div>
 				<div>
 					<label for="admin_password">Password</label>
-					<input id="admin_password" name="admin_password" type="password" autocomplete="new-password" required>
+					<input id="admin_password" name="admin_password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
 					<?php if (isset($errors['admin_password'])): ?><div class="error"><?= $e($errors['admin_password']) ?></div><?php endif; ?>
 				</div>
 				<div>
@@ -144,7 +144,7 @@ $field = function ($name) use ($old) {
 					<?php if (isset($errors['admin_password_confirm'])): ?><div class="error"><?= $e($errors['admin_password_confirm']) ?></div><?php endif; ?>
 				</div>
 			</div>
-			<p>At least 8 characters. This account can edit the website and install later updates.</p>
+			<p>At least 10 characters. This account can edit the website and install later updates.</p>
 			<div class="actions">
 				<button type="submit"<?= $blocked ? ' disabled' : '' ?>>Install</button>
 			</div>

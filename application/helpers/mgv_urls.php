@@ -47,11 +47,14 @@ function mgv_url_state($refresh = FALSE)
 		return $state;
 	}
 
+	$port = preg_match("/'port'\\s*=>\\s*'?(\\d+)'?/", $db_source, $port_match) ? (int) $port_match[1] : NULL;
+
 	$mysqli = @new mysqli(
 		$hostname !== '' ? $hostname : 'localhost',
 		$username,
 		$password,
-		$database
+		$database,
+		$port
 	);
 	if ($mysqli->connect_errno)
 	{

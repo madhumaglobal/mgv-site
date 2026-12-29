@@ -73,8 +73,7 @@ class User extends MY_Controller {
                 $confirm_password = $this->input->post('confirm_password');
                     if($password==$confirm_password)
                     {
-                        $password_salt = md5(rand());
-                        $password_hash = md5($password_salt.$password).':'.$password_salt;
+                        $password_hash = mgv_hash_password($password);
                         $user_details['username'] = $this->input->post('username');   
                         $user_details['mobile_number'] = (string) $this->input->post('mobile_number');
                         $user_details['date_of_birth'] = (!empty($this->input->post('date_of_birth')) ? $this->input->post('date_of_birth') : NULL );
@@ -512,21 +511,14 @@ class User extends MY_Controller {
 
                 $user_password = $user_details->password;
 
-                $password_hash_parts = explode(':', $user_password);
-                $password_sha = $password_hash_parts[0];
-                $password_salt = $password_hash_parts[1];
-                $current_password_hash = md5($password_salt.$old_password).':'.$password_salt;
-            
-
-                if($current_password_hash == $user_password) 
+                if(mgv_verify_password($old_password, $user_password)) 
                 {
 
                     $password = $this->input->post('new_password');
                     $password_confirm = $this->input->post('confirm_password');
 
                     if($password==$password_confirm){
-                        $password_salt = md5(rand());
-                        $password_hash = md5($password_salt.$password).':'.$password_salt;
+                        $password_hash = mgv_hash_password($password);
                         
                         $is_update = $this->user_model->update_data('users',$id,array('password'=>$password_hash,'temp_pass'=>'0'));
                         

@@ -1,5 +1,11 @@
 # Local environment
+.env
 application/config/database.php
+writable/session/*
+!writable/session/.gitkeep
+writable/debugbar/*
+writable/uploads/*
+!writable/uploads/.gitkeep
 writable/installed.lock
 writable/cache/*
 !writable/cache/.gitkeep
