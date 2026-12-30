@@ -1735,7 +1735,7 @@ if (!empty($right_content_row_sections))
             var content_component_data= {row_id:row_id,content_component_ids : content_component_id};
 
             $.ajax({
-                url: '<?php echo base_url(); ?>/cms/content/contentComponentOrderUpdate',
+                url: '<?php echo base_url(); ?>cms/content/contentComponentOrderUpdate',
                 type: 'post',
                 data: content_component_data,
                 dataType: 'JSON',
@@ -1832,7 +1832,7 @@ if (!empty($right_content_row_sections))
             var publish_immediately_data= {content_id:content_id,created_at : publish_immediately};
 
             $.ajax({
-                url: '<?php echo base_url(); ?>/cms/content/publishImmediatelyUpdate',
+                url: '<?php echo base_url(); ?>cms/content/publishImmediatelyUpdate',
                 type: 'post',
                 data: publish_immediately_data,
                 dataType: 'JSON',
@@ -2565,7 +2565,7 @@ $.ajax({
              }
           
               $.ajax({
-                  url: '<?php echo base_url(); ?>/cms/content/contentComponentStatusUpdate/'+ component_id +'/'+ status,
+                  url: '<?php echo base_url(); ?>cms/content/contentComponentStatusUpdate/'+ component_id +'/'+ status,
                   type: 'get',
                   dataType: 'JSON',
                   success: function (data)
@@ -2611,7 +2611,7 @@ $.ajax({
           
 
                 $.ajax({
-                    url: '<?php echo base_url(); ?>/cms/content/contentStatusUpdate/'+ content_id +'/'+ status,
+                    url: '<?php echo base_url(); ?>cms/content/contentStatusUpdate/'+ content_id +'/'+ status,
                     type: 'get',
                     dataType: 'JSON',
                     success: function (data)
@@ -2651,7 +2651,7 @@ $.ajax({
              }
           
               $.ajax({
-                  url: '<?php echo base_url(); ?>/cms/content/contentRowStatusUpdate/'+ content_row_id +'/'+ status,
+                  url: '<?php echo base_url(); ?>cms/content/contentRowStatusUpdate/'+ content_row_id +'/'+ status,
                   type: 'get',
                   dataType: 'JSON',
                   success: function (data)
@@ -2742,7 +2742,7 @@ $( "#homepage" ).on( "click", function() {
     }
 
     $.ajax({
-        url: '<?php echo base_url(); ?>/cms/content/contentHomepageUpdate/<?= $edit_data->id ?>/'+ homepage,
+        url: '<?php echo base_url(); ?>cms/content/contentHomepageUpdate/<?= $edit_data->id ?>/'+ homepage,
         type: 'get',
         dataType: 'JSON',
         success: function (data)
@@ -2778,7 +2778,7 @@ $( "#default_content" ).on( "click", function() {
     }
 
     $.ajax({
-        url: '<?php echo base_url(); ?>/cms/content/contentDefaultUpdate/<?= $edit_data->id ?>/<?= $edit_data->content_type_key ?>/'+ default_content,
+        url: '<?php echo base_url(); ?>cms/content/contentDefaultUpdate/<?= $edit_data->id ?>/<?= $edit_data->content_type_key ?>/'+ default_content,
         type: 'get',
         dataType: 'JSON',
         success: function (data)
@@ -2815,7 +2815,7 @@ $( "#sitemap_index" ).on( "click", function() {
     }
 
     $.ajax({
-        url: '<?php echo base_url(); ?>/cms/content/contentSitemapIndexUpdate/<?= $edit_data->id ?>/'+ sitemap_index,
+        url: '<?php echo base_url(); ?>cms/content/contentSitemapIndexUpdate/<?= $edit_data->id ?>/'+ sitemap_index,
         type: 'get',
         dataType: 'JSON',
         success: function (data)
@@ -3164,7 +3164,7 @@ function add_update_title_slug_details(form_id, url)
         var spin_rewriter_content = $('#spin_rewriter_content').text();
         tinymce.init({
                         selector: '.tinymce-editor-text',
-                        document_base_url: '<?php echo base_url() ?>/',
+                        document_base_url: '<?php echo base_url() ?>',
                         height: 500,
                         plugins: [
                         'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
@@ -3242,7 +3242,7 @@ $( document ).ready(function() {
                 var status = 0;
             }
             $.ajax({
-                url: '<?php echo base_url(); ?>/cms/content/wsStatusUpdate/'+ ws_id +'/'+ status,
+                url: '<?php echo base_url(); ?>cms/content/wsStatusUpdate/'+ ws_id +'/'+ status,
                 type: 'get',
                 dataType: 'JSON',
                 success: function (data)

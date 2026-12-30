@@ -80,7 +80,7 @@
              }
           
               $.ajax({
-                  url: '<?php echo base_url(); ?>/users/user_type/userTypeStatusUpdate/'+user_type_id +'/'+ status,
+                  url: '<?php echo base_url(); ?>users/user_type/userTypeStatusUpdate/'+user_type_id +'/'+ status,
                   type: 'get',
                   dataType: 'JSON',
                   success: function (data)

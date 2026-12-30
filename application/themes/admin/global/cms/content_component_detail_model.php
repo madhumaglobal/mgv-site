@@ -1664,7 +1664,7 @@ function addMoreField(t,field_id,row_count=0) {
         
             tinymce.init({
                 selector: '.tinymce-editor',
-                document_base_url: '<?php echo base_url() ?>/',
+                document_base_url: '<?php echo base_url() ?>',
                 height: 280,
                 plugins: [
                 'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',

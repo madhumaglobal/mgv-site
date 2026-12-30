@@ -1128,6 +1128,7 @@ class Content extends MY_Controller {
                                         {
                                             foreach ($global_component_setup_list as $global_component_setup) 
                                             {
+                                                $comp_meta_value = '';
                                                 switch ($global_component_setup['component_setup_key']) {
                                                     case "UNLIMITED_TAXO_CONTENT_TITLE":
                                                         $comp_meta_value = json_encode('Unlimited taxonomy Content');
@@ -1166,6 +1167,7 @@ class Content extends MY_Controller {
                                                 $global_component_setup_details['field_order'] = $global_component_setup['field_order'];
                                                 $global_component_setup_details['display_field'] = $global_component_setup['display_field'];
                                                 $global_component_setup_details['heading_field'] = (!empty($global_component_setup['heading_field']) ? $global_component_setup['heading_field'] : 0 );
+                                                $global_component_setup_details['content_component_meta'] = (!empty($comp_meta_value) ? $comp_meta_value : '');
                             
                                                 $checkContentComponentMeta = $this->content_model->checkContentComponentMetaExist($global_component_setup['component_setup_key'],$content_component_id);  
                                                 
@@ -1728,7 +1730,7 @@ class Content extends MY_Controller {
         $content_data = $this->content_model->getContentdata($content_id);  
         $default_color_scheme_data = $this->content_model->getDefaultColorSchemedata($site_details->id);  
         $content_details['component_key'] = (!empty($this->input->post('component_key')) ? $this->input->post('component_key') : '' );
-        $content_details['status'] = '0';
+        $content_details['status'] = '1';
         $content_details['content_row_id'] = (!empty($this->input->post('content_row_id')) ? $this->input->post('content_row_id') : 0 );
         $content_details['content_type_key'] = (!empty($content_data->content_type_key) ? $content_data->content_type_key : '' );
         $content_details['component_title_key'] = (!empty($this->input->post('component_title_key')) ? $this->input->post('component_title_key') : '' );
@@ -1763,6 +1765,7 @@ class Content extends MY_Controller {
                     $global_component_setup_details['field_order'] = $global_component_setup['field_order'];
                     $global_component_setup_details['display_field'] = $global_component_setup['display_field'];
                     $global_component_setup_details['heading_field'] = (!empty($global_component_setup['heading_field']) ? $global_component_setup['heading_field'] : 0 );
+                    $global_component_setup_details['content_component_meta'] = '';
 
                     $checkContentComponentMeta = $this->content_model->checkContentComponentMetaExist($global_component_setup['component_setup_key'],$content_component_id);  
                     if (empty($checkContentComponentMeta)) 

@@ -323,7 +323,7 @@ $(".colorpickerinput").colorpicker({
   function set_min_sidebar(status)
   {
     $.ajax({
-        url: "<?php echo base_url(get_lang()); ?>/qmcore/home/set_min_sidebar/"+status,
+        url: "<?php echo base_url(); ?>qmcore/home/set_min_sidebar/"+status,
           success: function(result) {
         }
     });
@@ -365,7 +365,7 @@ $(".colorpickerinput").colorpicker({
 <script>
   tinymce.init({
     selector: '.tinymce-editor',
-    document_base_url: '<?php echo base_url() ?>/',
+    document_base_url: '<?php echo base_url() ?>',
     height: 500,
     plugins: [
     'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',

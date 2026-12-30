@@ -663,7 +663,7 @@ $(document).ready(function()
             var menu_data= { menu_data : window.JSON.stringify(list.nestable('serialize'))};
 
             $.ajax({
-                url: '<?php echo base_url(); ?>/cms/menu/changeMenuLevel/<?= $menu_id ?>',
+                url: '<?php echo base_url(); ?>cms/menu/changeMenuLevel/<?= $menu_id ?>',
                 type: 'post',
                 data: menu_data,
                 dataType: 'JSON',

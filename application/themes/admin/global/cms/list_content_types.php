@@ -114,7 +114,7 @@
                   var status = 0;
               }
               $.ajax({
-                  url: '<?php echo base_url(); ?>/cms/content/contentTypeStatusUpdate/'+ content_type_id +'/'+ status,
+                  url: '<?php echo base_url(); ?>cms/content/contentTypeStatusUpdate/'+ content_type_id +'/'+ status,
                   type: 'get',
                   dataType: 'JSON',
                   success: function (data)
@@ -146,7 +146,7 @@
         {
              
               $.ajax({
-                  url: '<?php echo base_url(); ?>/cms/content/contentTypeBookmarkUpdate/'+ content_type_id +'/'+status,
+                  url: '<?php echo base_url(); ?>cms/content/contentTypeBookmarkUpdate/'+ content_type_id +'/'+status,
                   type: 'get',
                   dataType: 'JSON',
                   success: function (data)
