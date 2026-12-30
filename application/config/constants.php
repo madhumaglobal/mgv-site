@@ -37,7 +37,7 @@ defined('MGONE_VENDOR_URL') OR define('MGONE_VENDOR_URL', rtrim((string) (getenv
 defined('MGONE_API_URL') OR define('MGONE_API_URL', rtrim((string) (getenv('MGONE_API_URL') ?: 'https://madhumaglobal.com/api/v1'), '/'));
 defined('PRODUCT_NAME') OR define('PRODUCT_NAME', 'MGV Site');
 defined('PRODUCT_URL') OR define('PRODUCT_URL', MGONE_VENDOR_URL.'/products/mgv-site');
-defined('PRODUCT_VERSION') OR define('PRODUCT_VERSION', '0.2.0');
+defined('PRODUCT_VERSION') OR define('PRODUCT_VERSION', '0.3.0');
 defined('PRODUCT_REPO') OR define('PRODUCT_REPO', 'madhumaglobal/mgv-site');
 defined('PRODUCT_CODE') OR define('PRODUCT_CODE', 'mgv-site');
 defined('QM_MANAGER_USERNAME')  OR define('QM_MANAGER_USERNAME', '');
