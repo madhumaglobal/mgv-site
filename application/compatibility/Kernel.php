@@ -321,6 +321,7 @@ class CI_Input
 class CI_Output
 {
 	protected $output = '';
+	protected $cache_expiration = 0;
 
 	public function get_output()
 	{
@@ -341,17 +342,84 @@ class CI_Output
 
 	public function cache($time)
 	{
+		$this->cache_expiration = (int) $time;
 		return $this;
+	}
+
+	public function display_cache()
+	{
+		if ( ! $this->is_cacheable_request())
+		{
+			return FALSE;
+		}
+
+		if ( ! $this->page_cache_enabled())
+		{
+			$this->delete_cache();
+			return FALSE;
+		}
+
+		$file = $this->page_cache_file();
+		if ( ! is_file($file))
+		{
+			return FALSE;
+		}
+
+		$contents = @file_get_contents($file);
+		if ($contents === FALSE)
+		{
+			return FALSE;
+		}
+
+		$newline = strpos($contents, "\n");
+		if ($newline === FALSE)
+		{
+			@unlink($file);
+			return FALSE;
+		}
+
+		$expire = (int) substr($contents, 0, $newline);
+		if ($expire < time())
+		{
+			@unlink($file);
+			return FALSE;
+		}
+
+		echo substr($contents, $newline + 1);
+		return TRUE;
 	}
 
 	public function delete_cache($uri = '')
 	{
+		$file = $this->page_cache_file($uri);
+		if (is_file($file))
+		{
+			return @unlink($file);
+		}
+
 		return TRUE;
 	}
 
 	public function clear_all_cache()
 	{
-		return TRUE;
+		$cleared = $this->clear_cache_directory($this->page_cache_path(), array('index.html', '.htaccess'));
+
+		$writable = defined('WRITEPATH') ? rtrim(WRITEPATH, '/\\').DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR : dirname(APPPATH).DIRECTORY_SEPARATOR.'writable'.DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR;
+		$cleared = $this->clear_cache_directory($writable, array('.gitkeep', 'index.html', '.htaccess')) && $cleared;
+
+		if (function_exists('cache'))
+		{
+			try
+			{
+				cache()->clean();
+			}
+			catch (Throwable $e)
+			{
+				$cleared = FALSE;
+			}
+		}
+
+		return $cleared;
 	}
 
 	public function _display($output = '')
@@ -360,7 +428,137 @@ class CI_Output
 		{
 			$output = $this->output;
 		}
+
+		$this->write_page_cache($output);
 		echo $output;
+	}
+
+	protected function is_cacheable_request()
+	{
+		$method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+		return $method === 'GET';
+	}
+
+	protected function page_cache_enabled()
+	{
+		if ( ! function_exists('get_instance'))
+		{
+			return FALSE;
+		}
+
+		$CI =& get_instance();
+		if (empty($CI->db))
+		{
+			$CI->load->database();
+		}
+
+		$row = $CI->db->where('setting_key', 'ALLOW_WEBSITE_PAGE_CACHE')->get('settings')->row();
+		return ( ! empty($row->setting_value) && $row->setting_value === 'YES');
+	}
+
+	protected function page_cache_path()
+	{
+		$path = APPPATH.'cache'.DIRECTORY_SEPARATOR;
+		if ( ! is_dir($path))
+		{
+			@mkdir($path, 0755, TRUE);
+		}
+
+		return $path;
+	}
+
+	protected function page_cache_uri($uri = '')
+	{
+		if ($uri === '' || $uri === NULL)
+		{
+			if ( ! empty($_SERVER['MGV_PUBLIC_URI']))
+			{
+				return $_SERVER['MGV_PUBLIC_URI'];
+			}
+
+			if (function_exists('mgv_request_parts'))
+			{
+				list($path, $query) = mgv_request_parts();
+			}
+			else
+			{
+				$path = isset($_SERVER['REQUEST_URI']) ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '/';
+				$query = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
+			}
+
+			$path = ($path === NULL || $path === FALSE || $path === '') ? '/' : $path;
+			return $path.(($query !== NULL && $query !== FALSE && $query !== '') ? '?'.$query : '');
+		}
+
+		$path = parse_url($uri, PHP_URL_PATH);
+		$query = parse_url($uri, PHP_URL_QUERY);
+		if ($path === NULL || $path === FALSE || $path === '')
+		{
+			$path = $uri;
+			$query = '';
+		}
+
+		$path = '/'.trim($path, '/');
+		if ($path !== '/')
+		{
+			$path = rtrim($path, '/');
+		}
+
+		return $path.(($query !== NULL && $query !== FALSE && $query !== '') ? '?'.$query : '');
+	}
+
+	protected function page_cache_file($uri = '')
+	{
+		return $this->page_cache_path().md5($this->page_cache_uri($uri)).'.cache';
+	}
+
+	protected function write_page_cache($output)
+	{
+		if ($this->cache_expiration < 1 || $output === '' || ! $this->is_cacheable_request())
+		{
+			return;
+		}
+
+		$expire = time() + ($this->cache_expiration * 60);
+		@file_put_contents($this->page_cache_file(), $expire."\n".$output, LOCK_EX);
+	}
+
+	protected function clear_cache_directory($dir, $keep = array())
+	{
+		if ( ! is_dir($dir))
+		{
+			return TRUE;
+		}
+
+		$ok = TRUE;
+		$items = @scandir($dir);
+		if ($items === FALSE)
+		{
+			return FALSE;
+		}
+
+		foreach ($items as $item)
+		{
+			if ($item === '.' || $item === '..' || in_array($item, $keep, TRUE))
+			{
+				continue;
+			}
+
+			$path = $dir.$item;
+			if (is_dir($path))
+			{
+				$ok = $this->clear_cache_directory($path.DIRECTORY_SEPARATOR, $keep) && $ok;
+				@rmdir($path);
+				continue;
+			}
+
+			if ( ! @unlink($path))
+			{
+				$ok = FALSE;
+			}
+		}
+
+		return $ok;
 	}
 }
 
@@ -961,6 +1159,12 @@ class MgvCi3Kernel
 		$CI->uri->set_uri();
 
 		$CI->load->initialize_autoload();
+
+		if ($CI->output->display_cache())
+		{
+			return;
+		}
+
 		self::runHooks('pre_controller');
 
 		$route = self::matchRoute($CI);

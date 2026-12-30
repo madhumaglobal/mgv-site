@@ -18,7 +18,8 @@
                           <!-- <h2>Learn More</h2> -->
                             <p class="lead text-muted mt-3"><?php echo lang('caching_full_purge_desc'); ?></p>  
                             <?php  $full_purge_url = site_url('qm/site/'.$m_subdomain.'/caching/webpage/full-purge'); ?>
-                            <button type="button" class="btn btn-warning mt-3 disabled"><?php echo lang('caching_purge_cache_btn'); ?></button>
+                            <input type="hidden" name="m_subdomain" value="<?php echo htmlspecialchars($m_subdomain, ENT_QUOTES, 'UTF-8'); ?>">
+                            <button type="button" onclick="add_update_image_details('purge_full_cache','<?php echo $full_purge_url  ?>')" class="btn btn-warning mt-3 qm_submit_btn"><?php echo lang('caching_purge_cache_btn'); ?></button>
                         <!-- </div> -->
                         </form>
                       </div>

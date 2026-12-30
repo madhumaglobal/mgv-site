@@ -35,10 +35,18 @@ class Webpage extends MY_Controller {
      **/
     function custom_purge($m_subdomain='')
     {     
+        $is_allow = is_action_allow('p_cache_settings') || is_action_allow('p_site_settings');
+        if (empty($is_allow))
+        {
+            echo json_encode(['status' => 400, 'msg' => lang('p_cache_settings_dd'), 'msg_type'=>get_alert_message_type()]);
+            exit();
+        }
+
         $this->form_validation->set_rules('cache_path', lang('cache_path'), 'required', array('required' => lang('caching_custom_purge_urls')));
         if ($this->form_validation->run() == true) {
             if($this->output->delete_cache($_POST['cache_path'])){
-                $url = site_url('qm/site/'.(!empty($_POST['m_subdomain']) ? $_POST['m_subdomain'] : '' ).'/caching/manage');
+                $redirect_subdomain = !empty($m_subdomain) ? $m_subdomain : (!empty($_POST['m_subdomain']) ? $_POST['m_subdomain'] : '');
+                $url = site_url('qm/site/'.$redirect_subdomain.'/caching/manage');
                 echo json_encode(['status' => 201, 'msg' => lang('cache_deleted_successfully'),'msg_type'=>get_alert_message_type(),'url'=>$url]);
                 exit();
             }
@@ -67,9 +75,17 @@ class Webpage extends MY_Controller {
      **/
     function full_purge($m_subdomain='')
     {
+        $is_allow = is_action_allow('p_cache_settings') || is_action_allow('p_site_settings');
+        if (empty($is_allow))
+        {
+            echo json_encode(['status' => 400, 'msg' => lang('p_cache_settings_dd'), 'msg_type'=>get_alert_message_type()]);
+            exit();
+        }
+
         if($this->output->clear_all_cache())
         {
-            $url = site_url('qm/site/'.(!empty($_POST['m_subdomain']) ? $_POST['m_subdomain'] : '' ).'/caching/manage');
+            $redirect_subdomain = !empty($m_subdomain) ? $m_subdomain : (!empty($_POST['m_subdomain']) ? $_POST['m_subdomain'] : '');
+            $url = site_url('qm/site/'.$redirect_subdomain.'/caching/manage');
             echo json_encode(['status' => 201, 'msg' => lang('cache_deleted_successfully'),'msg_type'=>get_alert_message_type(),'url'=>$url]);
             exit();
         }

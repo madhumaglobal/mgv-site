@@ -60,8 +60,16 @@ class Setting extends MY_Controller {
                         $this->layout->load(ADMIN_THEME_PREFIX.$active_theme.'/layout/layout', ADMIN_THEME_PREFIX.$active_theme.'/qmcore/'.$setting_group_type, $data);
                     break;
                     case 'cache_settings':
+                        $is_allow = is_action_allow('p_cache_settings') || is_action_allow('p_site_settings');
                         $data['active_setting_group'] = 'cache_settings';  
                         $data['page_title'] = lang($setting_group_detail->group_title);
+                        if (empty($is_allow))
+                        {
+                            $data['page_title'] = lang('p_cache_settings_dt');
+                            $data['page_description'] = lang('p_cache_settings_dd');
+                            $this->layout->load(ADMIN_THEME_PREFIX.$active_theme.'/layout/layout', ADMIN_THEME_PREFIX.$active_theme.'/error_permission', $data);
+                            break;
+                        }
                         $data['setting_fields'] = $this->setting_model->get_site_settings_by_setting_group(array('site_id'=>$site_details->id,'m_sub_domain'=>(!empty($site_details->m_sub_domain) ? $site_details->m_sub_domain : NULL)),'CACHE_SETTINGS');
                         $this->layout->load(ADMIN_THEME_PREFIX.$active_theme.'/layout/layout', ADMIN_THEME_PREFIX.$active_theme.'/qmcore/'.$setting_group_type, $data);
                     break;
@@ -329,6 +337,37 @@ class Setting extends MY_Controller {
             }
 
         }
+    }
+
+    /**
+     * Clear stored page cache from Cache Settings.
+     *
+     * @param string $m_subdomain
+     * @return void
+     */
+    function clear_cache($m_subdomain)
+    {
+        $is_allow = is_action_allow('p_cache_settings') || is_action_allow('p_site_settings');
+        if (empty($is_allow))
+        {
+            echo json_encode(['status' => 400, 'msg' => lang('p_cache_settings_dd'), 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+
+        if ($this->output->clear_all_cache())
+        {
+            $msg = lang('cache_deleted_successfully');
+            if ($msg === 'cache_deleted_successfully' || $msg === '')
+            {
+                $msg = 'Cache deleted.';
+            }
+            $url = site_url('qm/site/'.$m_subdomain.'/setting/cache_settings');
+            echo json_encode(['status' => 201, 'msg' => $msg, 'msg_type' => get_alert_message_type(), 'url' => $url]);
+            exit();
+        }
+
+        echo json_encode(['status' => 400, 'msg' => lang('qmcore_msg_add_update_technical_error'), 'msg_type' => get_alert_message_type()]);
+        exit();
     }
 
      function update_permalinks($m_subdomain) {

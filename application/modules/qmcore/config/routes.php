@@ -25,6 +25,7 @@ $route[$langs.'/qm/site/(:any)/setting/email-settings'] =  'qmcore/setting/email
 $route[$langs.'/qm/site/(:any)/setting/permalinks'] = 'qmcore/setting/siteSettingView/$2/permalinks';
 $route[$langs.'/qm/site/(:any)/setting/update-permalinks'] = 'qmcore/setting/update_permalinks/$2';
 $route[$langs.'/qm/site/(:any)/setting/update-site-settings'] = 'qmcore/setting/update_site_settings/$2';
+$route[$langs.'/qm/site/(:any)/setting/clear-cache'] = 'qmcore/setting/clear_cache/$2';
 $route[$langs.'/qm/site/(:any)/setting/update-settings'] = 'qmcore/setting/update_settings';
 $route[$langs.'/qm/site/(:any)/global-settings'] = 'qmcore/setting/view/$2';
 $route[$langs.'/qm/site/(:any)/settings'] = 'qmcore/setting/siteSettingView/$2/site-settings';
