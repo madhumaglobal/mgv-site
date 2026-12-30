@@ -188,6 +188,14 @@ class Docs extends MY_Controller {
                     die();
                     
                 }
+
+                if ( ! headers_sent())
+                {
+                    http_response_code(400);
+                    header('Content-Type: application/json; charset=UTF-8');
+                }
+                echo json_encode(array('error' => trim(strip_tags($this->upload->display_errors('', '')))));
+                die();
                   
             }
         

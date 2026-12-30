@@ -126,7 +126,7 @@
                                  <?php } ?>
                               </table>
                               <div class="card-footer text-right">
-                                  <?php  $url = base_url('qmcore/setting/update_settings/'.$m_subdomain); ?>
+                                  <?php  $url = site_url('qm/site/'.$m_subdomain.'/setting/update-settings'); ?>
                                   <button type="button" onclick="add_update_image_details('edit_form_settings<?php echo $group_setting->id; ?>','<?php echo $url  ?>')" class="btn btn-primary qm_submit_btn"><?php echo lang('qmcore_update'); ?></button>
                               </div>
                             </form>
@@ -237,7 +237,7 @@
                                     <?php } ?>
                                   </table>
                                   <div class="card-footer text-right">
-                                    <?php  $url = base_url('qmcore/setting/update_settings/'.$m_subdomain); ?>
+                                    <?php  $url = site_url('qm/site/'.$m_subdomain.'/setting/update-settings'); ?>
                                     <button type="button" onclick="add_update_image_details('edit_form_settings<?php echo $sub_group_setting->id; ?>','<?php echo $url  ?>')" class="btn btn-primary qm_submit_btn"><?php echo lang('qmcore_update'); ?></button>
                                   </div>
                                 </form>

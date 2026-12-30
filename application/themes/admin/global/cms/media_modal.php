@@ -399,10 +399,11 @@ $drop_label = ($media_kind === 'video') ? 'Drop videos to upload' : (($media_kin
     }
     var files = Array.prototype.slice.call(fileList);
     var index = 0;
+    var failed = 0;
     var $status = $root.find('.mgv-upload-status').removeAttr('hidden');
     function next() {
       if (index >= files.length) {
-        $status.text('Upload complete.');
+        $status.text(failed ? (failed + ' file' + (failed === 1 ? '' : 's') + ' failed to upload.') : 'Upload complete.');
         libraryLoaded = false;
         showTab('library');
         loadPage(true);
@@ -418,6 +419,20 @@ $drop_label = ($media_kind === 'video') ? 'Drop videos to upload' : (($media_kin
         data: data,
         processData: false,
         contentType: false
+      }).done(function(response) {
+        var payload = response;
+        if (typeof response === 'string' && response !== '') {
+          try {
+            payload = JSON.parse(response);
+          } catch (e) {
+            payload = null;
+          }
+        }
+        if (payload && payload.error) {
+          failed += 1;
+        }
+      }).fail(function() {
+        failed += 1;
       }).always(next);
     }
     next();

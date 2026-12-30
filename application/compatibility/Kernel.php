@@ -736,6 +736,7 @@ class CI_Loader
 		$map = array(
 			'form_validation' => array('Form_validation.php', 'CI_Form_validation'),
 			'pagination' => array('Pagination.php', 'CI_Pagination'),
+			'security' => array('Security.php', 'CI_Security'),
 			'upload' => array('Upload.php', 'CI_Upload'),
 			'encryption' => array('Encryption.php', 'CI_Encryption'),
 			'email' => array('Email.php', 'CI_Email'),

@@ -1567,6 +1567,152 @@ class Content extends MY_Controller {
         echo $this->load->view(ADMIN_THEME_PREFIX.$active_theme.'/cms/edit_content_row_detail_model', $data);
     }
 
+    /**
+     * Save a new page-builder row.
+     *
+     * @return JSON status for the add-row modal.
+     */
+    function submit_content_row()
+    {
+        if (empty($_POST))
+        {
+            echo json_encode(['status' => 400, 'msg' => lang('qmcore_msg_add_update_technical_error'), 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+
+        $this->form_validation->set_rules('no_of_columns', lang('no_of_columns'), 'required', array('required' => lang('cms_content_msg_no_of_cols_required')));
+        $this->form_validation->set_rules('row_structure_id', lang('row_structure'), 'required', array('required' => lang('cms_content_msg_structure_id_required')));
+        $this->form_validation->set_rules('content_id', lang('content_id'), 'required');
+
+        if ($this->form_validation->run() == true)
+        {
+            $content_row_details = $this->_mgv_content_row_details_from_post();
+            $content_row_details['status'] = 1;
+            $content_row_details['color_scheme_id'] = 0;
+            $content_row_details['row_order'] = $this->_mgv_next_content_row_order(
+                $content_row_details['content_id'],
+                $content_row_details['site_id'],
+                $content_row_details['component_position']
+            );
+
+            $is_add = $this->content_model->add_data('content_rows', $content_row_details);
+
+            if (!empty($is_add))
+            {
+                $this->content_model->updateContentdata(array('updated_at' => date('Y-m-d H:i:s')), $content_row_details['content_id']);
+                $url = !empty($_POST['redirect_url']) ? base_url($_POST['redirect_url']) : (!empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '');
+                echo json_encode(['status' => 201, 'msg' => lang('qmcore_msg_added_success'), 'msg_type' => get_alert_message_type(), 'url' => $url]);
+                exit();
+            }
+
+            echo json_encode(['status' => 400, 'msg' => lang('qmcore_msg_add_update_technical_error'), 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+
+        $error_arr = $this->form_validation->error_array();
+        foreach ($error_arr as $msg)
+        {
+            echo json_encode(['status' => 400, 'msg' => $msg, 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+    }
+
+    /**
+     * Update an existing page-builder row.
+     *
+     * @param integer $content_row_id Row id to update.
+     * @return JSON status for the edit-row modal.
+     */
+    function edit_content_row($content_row_id)
+    {
+        if (empty($_POST) || empty($content_row_id))
+        {
+            echo json_encode(['status' => 400, 'msg' => lang('qmcore_msg_add_update_technical_error'), 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+
+        $this->form_validation->set_rules('no_of_columns', lang('no_of_columns'), 'required');
+        $this->form_validation->set_rules('row_structure_id', lang('row_structure'), 'required');
+
+        if ($this->form_validation->run() == true)
+        {
+            $content_row_details = $this->_mgv_content_row_details_from_post();
+            $is_update = $this->content_model->updateContentRow($content_row_id, $content_row_details);
+
+            if (!empty($is_update))
+            {
+                if (!empty($content_row_details['content_id']))
+                {
+                    $this->content_model->updateContentdata(array('updated_at' => date('Y-m-d H:i:s')), $content_row_details['content_id']);
+                }
+
+                $url = !empty($_POST['redirect_url']) ? base_url($_POST['redirect_url']) : (!empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '');
+                echo json_encode(['status' => 201, 'msg' => lang('qmcore_msg_update_success'), 'msg_type' => get_alert_message_type(), 'url' => $url]);
+                exit();
+            }
+
+            echo json_encode(['status' => 400, 'msg' => lang('qmcore_msg_add_update_technical_error'), 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+
+        $error_arr = $this->form_validation->error_array();
+        foreach ($error_arr as $msg)
+        {
+            echo json_encode(['status' => 400, 'msg' => $msg, 'msg_type' => get_alert_message_type()]);
+            exit();
+        }
+    }
+
+    /**
+     * Build content_rows fields from the add/edit row modal.
+     *
+     * @return array
+     */
+    function _mgv_content_row_details_from_post()
+    {
+        $structure = $this->content_model->getContentRowStructuredata($this->input->post('row_structure_id'));
+        $m_sub_domain = $this->input->post('m_sub_domain');
+        if ($m_sub_domain === NULL || $m_sub_domain === '')
+        {
+            $m_sub_domain = $this->input->post('m_subdomain');
+        }
+
+        return array(
+            'm_sub_domain' => $m_sub_domain,
+            'site_id' => $this->input->post('site_id'),
+            'component_position' => $this->input->post('component_position'),
+            'content_id' => $this->input->post('content_id'),
+            'no_of_columns' => $this->input->post('no_of_columns'),
+            'content_row_structure_id' => $this->input->post('row_structure_id'),
+            'col_1' => (!empty($structure->col_1_class) ? $structure->col_1_class : NULL),
+            'col_2' => (!empty($structure->col_2_class) ? $structure->col_2_class : NULL),
+            'col_3' => (!empty($structure->col_3_class) ? $structure->col_3_class : NULL),
+            'col_4' => (!empty($structure->col_4_class) ? $structure->col_4_class : NULL),
+            'col_5' => (!empty($structure->col_5_class) ? $structure->col_5_class : NULL),
+            'col_6' => (!empty($structure->col_6_class) ? $structure->col_6_class : NULL),
+        );
+    }
+
+    /**
+     * Next row_order for a content position.
+     *
+     * @param integer $content_id
+     * @param integer $site_id
+     * @param string  $component_position
+     * @return integer
+     */
+    function _mgv_next_content_row_order($content_id, $site_id, $component_position)
+    {
+        $row = $this->db->select('MAX(row_order) AS row_order', FALSE)
+            ->where('content_id', $content_id)
+            ->where('site_id', $site_id)
+            ->where('component_position', $component_position)
+            ->get('content_rows')
+            ->row();
+
+        return (!empty($row->row_order) ? ((int) $row->row_order + 1) : 1);
+    }
+
 
     /**
      * This function will Update Component in Model

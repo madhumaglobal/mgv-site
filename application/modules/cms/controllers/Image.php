@@ -149,69 +149,124 @@ class Image extends MY_Controller {
 
     function upload($m_subdomain) 
     {
-
-        $active_theme = $this->setting_model->get_setting('ADMIN_ACTIVE_THEME');
-        $data['m_subdomain'] = $m_subdomain;
         $is_allow = is_action_allow('p_add_update_images','CMS');
-        if(!empty($is_allow) && $is_allow == 1)
+        if (empty($is_allow))
         {
-            if(!empty($_FILES))
+            $this->upload_json_response(403, 'You do not have permission to upload images.');
+        }
+
+        if (empty($_FILES['file']))
+        {
+            $this->upload_json_response(400, 'No file was received.');
+        }
+
+        $site_data = get_site_details_by_msubdomain($m_subdomain);
+        if (empty($site_data->id))
+        {
+            $this->upload_json_response(400, 'The site for this upload could not be found.');
+        }
+
+        $id = $this->session->userdata('id');
+        $this->create_image_directories($site_data->id);
+        $site_folder = get_site_folder($site_data->id);
+        $file_name = (!empty($site_data->m_sub_domain) ? $site_data->m_sub_domain : DEFAULT_QM_SUBDOMAIN).'-'.$id.rand().date('dmYhis').rand().time();
+        $file_destination_path = UPLOAD_DIR.$site_folder.'/img'.'/'.date('Y').'/'.date('m').'/'.date('d').'/';
+
+        if ( ! is_dir($file_destination_path))
+        {
+            $this->upload_json_response(500, 'The image upload folder could not be created.');
+        }
+
+        $upload_config = array('upload_path'    => $file_destination_path,
+                                'allowed_types' => 'gif|jpg|png|jpeg|webp',
+                                'max_size'      => 51200,
+                                'file_name'     => $file_name,
+                                'file_ext_tolower' => TRUE,
+                                'overwrite' => TRUE
+                            );
+
+        $this->load->library('upload');
+        $this->upload->initialize($upload_config);
+        if ( ! $this->upload->do_upload('file'))
+        {
+            $this->upload_json_response(400, trim(strip_tags($this->upload->display_errors('', ''))));
+        }
+
+        $image_data = $this->upload->data();
+        $stored_name = $image_data['file_name'];
+        $is_webp = (isset($image_data['file_type']) && $image_data['file_type'] === 'image/webp')
+            || (isset($image_data['file_ext']) && strtolower($image_data['file_ext']) === '.webp');
+
+        if ( ! $is_webp)
+        {
+            $converted_name = $this->convert_to_webp($image_data['file_path'], $image_data['file_name'], $image_data['raw_name']);
+            if ($converted_name !== '')
             {
-             
-                $site_data = get_site_details_by_msubdomain($m_subdomain);
-
-                $id = $this->session->userdata('id');
-                $this->create_image_directories($site_data->id);
-                $site_folder = get_site_folder($site_data->id);
-                $file_name = (!empty($site_data->m_sub_domain) ? $site_data->m_sub_domain : DEFAULT_QM_SUBDOMAIN).'-'.$id.rand().date('dmYhis').rand().time();
-                $file_destination_path = UPLOAD_DIR.$site_folder.'/img'.'/'.date('Y').'/'.date('m').'/'.date('d').'/';
-
-                $upload_config = array('upload_path'    => $file_destination_path,
-                                        'allowed_types' => 'gif|jpg|png|jpeg|webp',
-                                        'max_size'      => 51200,
-                                        'file_name'     => $file_name,
-                                        'file_ext_tolower' => TRUE,
-                                        'overwrite' => TRUE
-                                    );
-
-                $this->load->library('upload');
-                $this->upload->initialize($upload_config);
-                if($this->upload->do_upload('file'))
-                {
-                    $image_data = $this->upload->data();
-                    // If the upload was successful, compress and convert the image
-                    if ($image_data['file_type'] != 'image/webp') {
-                        $convert_file_name = $this->convert_to_webp($image_data['file_path'], $image_data['file_name'], $image_data['raw_name']);
-                        $this->compress_image($file_destination_path.$convert_file_name);
-                    }
-
-                    $file_destination_path = UPLOAD_DIR.'{$image_upload_dir}'.'/img'.'/'.date('Y').'/'.date('m').'/'.date('d').'/';
-
-                    $is_add = $this->media_model->add_data('images',array(
-                                                                            'title'         => $image_data['client_name'],
-                                                                            'description'   => $image_data['client_name'],
-                                                                            'caption'       => $image_data['client_name'],
-                                                                            'site_id'       => $site_data->id,
-                                                                            'm_sub_domain'  => $site_data->m_sub_domain,
-                                                                            'image_name'    => (!empty($convert_file_name) ? $convert_file_name : $image_data['file_name'] ),
-                                                                            'upload_path'   => $file_destination_path.(!empty($convert_file_name) ? $convert_file_name : $image_data['file_name'] ),
-                                                                            'img_height'    => $image_data['image_height'],
-                                                                            'img_width'    => $image_data['image_width'],
-                                                                            'created_by'    => $id,
-                                                                            'updated_by'    => $id
-                                                                        ));
-
-                    
-                }
-               /* else
-                {
-                    // If there is an error, display it
-                    $error = array('error' => $this->upload->display_errors());
-                    echo json_encode($error);
-                } */   
-                   
+                $stored_name = $converted_name;
+            }
+            else
+            {
+                $this->compress_image($file_destination_path.$image_data['file_name']);
             }
         }
+
+        $stored_path = UPLOAD_DIR.'{$image_upload_dir}'.'/img'.'/'.date('Y').'/'.date('m').'/'.date('d').'/'.$stored_name;
+        $client_name = ! empty($image_data['client_name']) ? $image_data['client_name'] : $stored_name;
+        $is_add = $this->media_model->add_data('images', array(
+            'title'         => $this->limit_image_text($client_name, 60),
+            'description'   => $client_name,
+            'caption'       => $this->limit_image_text($client_name, 255),
+            'site_id'       => $site_data->id,
+            'm_sub_domain'  => $site_data->m_sub_domain,
+            'image_name'    => $stored_name,
+            'upload_path'   => $stored_path,
+            'img_height'    => $image_data['image_height'],
+            'img_width'     => $image_data['image_width'],
+            'img_source'    => 'UPLOAD',
+            'created_by'    => $id,
+            'updated_by'    => $id
+        ));
+
+        if (empty($is_add))
+        {
+            $this->upload_json_response(500, 'The image was uploaded but could not be saved to the Media Library.');
+        }
+
+        $this->upload_json_response(200, '', array(
+            'status' => 200,
+            'id' => (int) $is_add,
+            'filename' => $stored_name,
+        ));
+    }
+
+    function upload_json_response($status_code, $error = '', $payload = array())
+    {
+        if ( ! headers_sent())
+        {
+            http_response_code((int) $status_code);
+            header('Content-Type: application/json; charset=UTF-8');
+        }
+
+        if ($error !== '')
+        {
+            echo json_encode(array('error' => $error, 'status' => (int) $status_code));
+        }
+        else
+        {
+            echo json_encode($payload);
+        }
+        exit();
+    }
+
+    function limit_image_text($value, $limit)
+    {
+        $value = (string) $value;
+        if (function_exists('mb_substr'))
+        {
+            return mb_substr($value, 0, (int) $limit);
+        }
+
+        return substr($value, 0, (int) $limit);
     }
 
 
@@ -226,14 +281,18 @@ class Image extends MY_Controller {
 
     function compress_image($image_full_path)
     {
+        if ( ! is_file($image_full_path) || preg_match('/\.webp$/i', $image_full_path))
+        {
+            return;
+        }
+
         $config['image_library'] = 'gd2';
         $config['source_image'] = $image_full_path;
         $config['quality'] = '70%';
         $config['maintain_ratio'] = TRUE;
         $this->load->library('image_lib', $config);
         $this->image_lib->resize();
-
-
+        $this->image_lib->clear();
     }
 
         /**
@@ -249,25 +308,55 @@ class Image extends MY_Controller {
 
     function convert_to_webp($file_path, $file_name, $raw_name)
     {
-        $info = getimagesize($file_path . $file_name);
+        $source = $file_path.$file_name;
+        if ( ! function_exists('imagewebp') || ! is_file($source))
+        {
+            return '';
+        }
 
-        $newName= $file_path . $raw_name.".webp";
-        if ($info['mime'] == 'image/jpeg') 
-        $img = imagecreatefromjpeg($file_path . $file_name);
-    
-        elseif ($info['mime'] == 'image/gif') 
-        $img = imagecreatefromgif($file_path . $file_name);
-    
-        elseif ($info['mime'] == 'image/png') 
-        $img = imagecreatefrompng($file_path . $file_name);
+        $info = @getimagesize($source);
+        if ($info === FALSE || empty($info['mime']))
+        {
+            return '';
+        }
 
-        elseif ($info['mime'] == 'image/jpg') 
-        $img = imagecreatefromjpg($file_path . $file_name);
-        imagepalettetotruecolor($img);
-        imagewebp($img, $newName, '70');
+        $img = FALSE;
+        if ($info['mime'] === 'image/jpeg')
+        {
+            $img = @imagecreatefromjpeg($source);
+        }
+        elseif ($info['mime'] === 'image/gif')
+        {
+            $img = @imagecreatefromgif($source);
+        }
+        elseif ($info['mime'] === 'image/png')
+        {
+            $img = @imagecreatefrompng($source);
+        }
+
+        if ($img === FALSE)
+        {
+            return '';
+        }
+
+        if (function_exists('imagepalettetotruecolor'))
+        {
+            imagepalettetotruecolor($img);
+        }
+        imagealphablending($img, TRUE);
+        imagesavealpha($img, TRUE);
+
+        $new_name = $file_path.$raw_name.'.webp';
+        $converted = imagewebp($img, $new_name, 70);
         imagedestroy($img);
-        unlink($file_path.$file_name);
-        return $raw_name.".webp";
+
+        if ( ! $converted || ! is_file($new_name))
+        {
+            return '';
+        }
+
+        @unlink($source);
+        return $raw_name.'.webp';
     }
 
     

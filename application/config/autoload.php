@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 $autoload['packages'] = array();
 
-$autoload['libraries'] = array('session', 'Layout','database','form_validation','pagination','upload','encryption');
+$autoload['libraries'] = array('session', 'Layout','database','security','form_validation','pagination','upload','encryption');
 
 $autoload['drivers'] = array('cache');
 

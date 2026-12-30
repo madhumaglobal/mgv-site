@@ -176,14 +176,21 @@ class Video extends MY_Controller {
                                                                             'updated_by'    => $id
                                                                         ));
 
-                    
+                    if ( ! headers_sent())
+                    {
+                        header('Content-Type: application/json; charset=UTF-8');
+                    }
+                    echo json_encode(array('status' => 200, 'id' => (int) $is_add));
+                    exit();
                 }
-               /* else
+
+                if ( ! headers_sent())
                 {
-                    // If there is an error, display it
-                    $error = array('error' => $this->upload->display_errors());
-                    echo json_encode($error);
-                } */   
+                    http_response_code(400);
+                    header('Content-Type: application/json; charset=UTF-8');
+                }
+                echo json_encode(array('error' => trim(strip_tags($this->upload->display_errors('', '')))));
+                exit();
                    
             }
         }

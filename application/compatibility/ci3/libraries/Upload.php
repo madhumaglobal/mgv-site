@@ -295,6 +295,10 @@ class CI_Upload {
 
 		$this->_mimes =& get_mimes();
 		$this->_CI =& get_instance();
+		if (empty($this->_CI->security))
+		{
+			$this->_CI->load->library('security');
+		}
 
 		log_message('info', 'Upload Class Initialized');
 	}
@@ -814,7 +818,7 @@ class CI_Upload {
 		{
 			if (FALSE !== ($D = @getimagesize($path)))
 			{
-				$types = array(1 => 'gif', 2 => 'jpeg', 3 => 'png');
+				$types = array(1 => 'gif', 2 => 'jpeg', 3 => 'png', 18 => 'webp');
 
 				$this->image_width	= $D[0];
 				$this->image_height	= $D[1];
@@ -857,6 +861,7 @@ class CI_Upload {
 
 		$png_mimes  = array('image/x-png');
 		$jpeg_mimes = array('image/jpg', 'image/jpe', 'image/jpeg', 'image/pjpeg');
+		$webp_mimes = array('image/x-webp');
 
 		if (in_array($this->file_type, $png_mimes))
 		{
@@ -866,8 +871,12 @@ class CI_Upload {
 		{
 			$this->file_type = 'image/jpeg';
 		}
+		elseif (in_array($this->file_type, $webp_mimes))
+		{
+			$this->file_type = 'image/webp';
+		}
 
-		$img_mimes = array('image/gif',	'image/jpeg', 'image/png');
+		$img_mimes = array('image/gif',	'image/jpeg', 'image/png', 'image/webp');
 
 		return in_array($this->file_type, $img_mimes, TRUE);
 	}
@@ -901,7 +910,7 @@ class CI_Upload {
 		}
 
 		// Images get some additional checks
-		if (in_array($ext, array('gif', 'jpg', 'jpeg', 'jpe', 'png'), TRUE) && @getimagesize($this->file_temp) === FALSE)
+		if (in_array($ext, array('gif', 'jpg', 'jpeg', 'jpe', 'png', 'webp'), TRUE) && @getimagesize($this->file_temp) === FALSE)
 		{
 			return FALSE;
 		}
@@ -1226,8 +1235,8 @@ class CI_Upload {
 		 */
 		if (function_exists('finfo_file'))
 		{
-			$finfo = @finfo_open(FILEINFO_MIME);
-			if (is_resource($finfo)) // It is possible that a FALSE value is returned, if there is no magic MIME database file found on the system
+			$finfo = @finfo_open(FILEINFO_MIME_TYPE);
+			if ($finfo !== FALSE) // PHP 8 returns a finfo object instead of a resource
 			{
 				$mime = @finfo_file($finfo, $file['tmp_name']);
 				finfo_close($finfo);

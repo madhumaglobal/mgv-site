@@ -156,11 +156,45 @@
       }
     });
 
-    dropzone.on("success", function () {
+    function uploadErrorMessage(message) {
+      if (!message) {
+        return "Upload failed.";
+      }
+      if (typeof message === "object") {
+        if (message.error) {
+          return message.error;
+        }
+        if (message.message) {
+          return message.message;
+        }
+      }
+      var text = String(message).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      return text || "Upload failed.";
+    }
+
+    dropzone.on("success", function (file, response) {
+      var payload = response;
+      if (typeof response === "string" && response !== "") {
+        try {
+          payload = JSON.parse(response);
+        } catch (e) {
+          payload = null;
+        }
+      }
+      if (payload && payload.error) {
+        dropzone.emit("error", file, payload.error);
+        return;
+      }
       uploaded += 1;
       var status = document.getElementById("mgv-media-upload-status");
       status.hidden = false;
       status.innerHTML = uploaded + " <?php echo lang('cms_media_uploaded_files'); ?> <a href=\"<?php echo $media_library_url; ?>\"><?php echo lang('cms_media_library_title'); ?></a>";
+    });
+
+    dropzone.on("error", function (file, message) {
+      var status = document.getElementById("mgv-media-upload-status");
+      status.hidden = false;
+      status.innerHTML = uploadErrorMessage(message);
     });
   });
 </script>

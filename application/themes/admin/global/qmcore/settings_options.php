@@ -81,7 +81,7 @@
             ?>
         </div>
         <div class="mgv-settings-actions">
-            <?php $url = base_url('qmcore/setting/update_site_settings/'.$m_subdomain); ?>
+            <?php $url = site_url('qm/site/'.$m_subdomain.'/setting/update-site-settings'); ?>
             <button type="button" onclick="add_update_image_details('edit_form_settings','<?php echo $url; ?>')" class="btn btn-primary qm_submit_btn"><?php echo lang('qmcore_update'); ?></button>
         </div>
     </form>

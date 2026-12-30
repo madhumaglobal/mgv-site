@@ -23,8 +23,10 @@ $route[$langs.'/(:any)/(:any)'] = 'web/content/page/$2/$3';
 $route[$langs.'/(:any)/(:any)/(:any)'] = 'web/content/page/$2/$3/$4';
 $route[$langs.'/(:any)/(:any)/(:any)/(:any)'] = 'web/content/page/$2/$3/$4/$5';
 $route[$langs.'/(:any)/(:any)(:any)'] = 'web/content/page/$2/$3/$4';
-$route['([^/]+)/?'] = 'web/content/page/$1';
-$route['([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2';
-$route['([^/]+)/?/([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2/$3';
-$route['([^/]+)/?/([^/]+)/?/([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2/$3/$4';
+/* Keep HMVC module URLs (qmcore/cms/users/...) from being treated as public page slugs. */
+$mgv_not_module = '(?!(?:analytics|caching|cms|docs|mgv|notifications|qmcore|qmforms|seo|users|web)(?:/|$))';
+$route[$mgv_not_module.'([^/]+)/?'] = 'web/content/page/$1';
+$route[$mgv_not_module.'([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2';
+$route[$mgv_not_module.'([^/]+)/?/([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2/$3';
+$route[$mgv_not_module.'([^/]+)/?/([^/]+)/?/([^/]+)/?/([^/]+)/?'] = 'web/content/page/$1/$2/$3/$4';
 $route[$langs.'/(.+)$'] = "$2";
